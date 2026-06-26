@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clone Rank Shop</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+background:#0f172a;
+color:white;
+padding:30px;
+}
+
+h1{
+text-align:center;
+color:#38bdf8;
+margin-bottom:10px;
+}
+
+.subtitle{
+text-align:center;
+color:#94a3b8;
+margin-bottom:30px;
+}
+
+.balance{
+max-width:450px;
+margin:0 auto 35px;
+background:#1e293b;
+padding:20px;
+border-radius:12px;
+text-align:center;
+}
+
+.balance h2{
+margin-bottom:10px;
+}
+
+input{
+width:140px;
+padding:10px;
+border-radius:6px;
+border:none;
+font-size:16px;
+text-align:center;
+}
+
+#setBtn{
+padding:10px 18px;
+margin-left:8px;
+border:none;
+background:#0ea5e9;
+color:white;
+border-radius:6px;
+cursor:pointer;
+}
+
+#setBtn:hover{
+background:#0284c7;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:20px;
+max-width:1200px;
+margin:auto;
+}
+
+.card{
+background:#1e293b;
+padding:20px;
+border-radius:12px;
+border:1px solid #334155;
+transition:.2s;
+}
+
+.card:hover{
+transform:translateY(-5px);
+}
+
+.card h2{
+color:#38bdf8;
+margin-bottom:10px;
+}
+
+.price{
+font-size:22px;
+margin:12px 0;
+color:#22c55e;
+font-weight:bold;
+}
+
+button.buy{
+width:100%;
+padding:12px;
+background:#22c55e;
+border:none;
+border-radius:8px;
+color:white;
+font-size:16px;
+cursor:pointer;
+}
+
+button.buy:hover{
+background:#16a34a;
+}
+
+.note{
+margin-top:10px;
+font-size:14px;
+color:#cbd5e1;
+}
+
+.reward{
+background:#14532d;
+}
+
+footer{
+text-align:center;
+margin-top:40px;
+color:#94a3b8;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>🛒 Clone Rank Shop</h1>
+<p class="subtitle">Spend Credits to Rank Up</p>
+
+<div class="balance">
+<h2>Credits: <span id="credits">2500</span></h2>
+
+<input type="number" id="creditInput" value="2500">
+
+<button id="setBtn" onclick="setCredits()">Set Credits</button>
+
+</div>
+
+<div class="grid" id="shop"></div>
+
+<footer>
+Ranks are granted after staff verifies your purchase and eligibility.
+</footer>
+
+<script>
+
+let credits=2500;
+let currentRank="Recruit";
+
+const ranks=[
+
+{
+name:"Private [PVT]",
+cost:800
+},
+
+{
+name:"Trooper [TPR]",
+cost:1000
+},
+
+{
+name:"Senior Trooper [STR]",
+cost:1250
+},
+
+{
+name:"Veteran Trooper [VTR]",
+cost:1700
+},
+
+{
+name:"NCO Training",
+cost:2500,
+requirement:"Veteran [VTR]"
+},
+
+{
+name:"Corporal [CPL]",
+reward:true
+},
+
+{
+name:"Sergeant [SGT]",
+cost:1500
+},
+
+{
+name:"First Sergeant [1SG]",
+cost:1750
+},
+
+{
+name:"Sergeant Major [SM]",
+cost:2200
+}
+
+];
+
+function updateCredits(){
+document.getElementById("credits").textContent=credits;
+}
+
+function setCredits(){
+credits=parseInt(document.getElementById("creditInput").value)||0;
+updateCredits();
+}
+
+const shop=document.getElementById("shop");
+
+ranks.forEach(rank=>{
+
+const card=document.createElement("div");
+
+card.className="card";
+
+if(rank.reward)
+card.classList.add("reward");
+
+let html=`<h2>${rank.name}</h2>`;
+
+if(rank.reward){
+
+html+=`
+<p>Granted after passing NCO Training.</p>
+<button class="buy" disabled>Training Reward</button>
+`;
+
+}else{
+
+html+=`
+<div class="price">${rank.cost} Credits</div>
+`;
+
+if(rank.requirement){
+
+html+=`
+<p class="note">
+Requires Veteran Trooper before purchase.
+</p>
+`;
+
+}
+
+html+=`
+<button class="buy"
+onclick="buy('${rank.name}',${rank.cost},'${rank.requirement||""}')">
+Purchase
+</button>
+`;
+
+}
+
+card.innerHTML=html;
+
+shop.appendChild(card);
+
+});
+
+function buy(name,cost,requirement){
+
+if(requirement && currentRank!=="Veteran Trooper"){
+
+alert("You must be a Veteran Trooper before purchasing NCO Training.");
+
+return;
+
+}
+
+if(credits<cost){
+
+alert("Not enough Credits.");
+
+return;
+
+}
+
+credits-=cost;
+
+updateCredits();
+
+switch(name){
+
+case "Private [PVT]":
+currentRank="Private";
+break;
+
+case "Trooper [TPR]":
+currentRank="Trooper";
+break;
+
+case "Senior Trooper [STR]":
+currentRank="Senior Trooper";
+break;
+
+case "Veteran Trooper [VTR]":
+currentRank="Veteran Trooper";
+break;
+
+case "Sergeant [SGT]":
+currentRank="Sergeant";
+break;
+
+case "First Sergeant [1SG]":
+currentRank="First Sergeant";
+break;
+
+case "Sergeant Major [SM]":
+currentRank="Sergeant Major";
+break;
+
+}
+
+alert("Successfully purchased: "+name);
+
+}
+
+updateCredits();
+
+</script>
+
+</body>
+</html>
